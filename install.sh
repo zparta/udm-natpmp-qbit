@@ -27,15 +27,21 @@ cp natpmp-qbit.sh "$SCRIPTS_DIR/natpmp-qbit.sh"
 cp natpmp-qbit.service "$SCRIPTS_DIR/natpmp-qbit.service"
 chmod +x "$SCRIPTS_DIR/natpmp-qbit.sh"
 
-# Cache the natpmpc debs so the on_boot hook can reinstall offline after a
-# firmware wipe (the root FS is not persistent; /data is). Best-effort — the
-# hook also falls back to apt if the debs aren't present.
-if command -v natpmpc >/dev/null 2>&1; then
-    mkdir -p "$DEBS_DIR"
-    cp /var/cache/apt/archives/libnatpmp1_*.deb \
-       /var/cache/apt/archives/natpmpc_*.deb \
-       /var/cache/apt/archives/natpmp-utils_*.deb "$DEBS_DIR/" 2>/dev/null || true
+# Install natpmpc if missing, then cache the debs in /data/debs/ so the
+# on_boot hook can reinstall offline after a firmware update.
+if ! command -v natpmpc >/dev/null 2>&1; then
+    apt-get update || true
+    apt-get install -y natpmpc \
+      || apt-get install -y natpmp-utils \
+      || echo "WARNING: could not install natpmpc"
 fi
+
+mkdir -p "$DEBS_DIR"
+(
+    cd "$DEBS_DIR"
+    apt-get download libnatpmp1 natpmpc \
+      || apt-get download libnatpmp1 natpmp-utils
+) || echo "WARNING: could not cache natpmpc debs"
 
 # Create env file from example if it doesn't exist
 if [ ! -f "$SCRIPTS_DIR/natpmp-qbit.env" ]; then
@@ -65,6 +71,7 @@ chmod +x "$BOOT_DIR/10-natpmp-qbit.sh"
 # Install and start now
 cp "$SCRIPTS_DIR/natpmp-qbit.service" /etc/systemd/system/natpmp-qbit.service
 systemctl daemon-reload
-systemctl enable --now natpmp-qbit
+systemctl enable natpmp-qbit
+systemctl restart natpmp-qbit
 
 echo "Done. Check status with: journalctl -u natpmp-qbit -f"
