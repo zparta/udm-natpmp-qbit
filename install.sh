@@ -51,7 +51,8 @@ fi
 cat > "$BOOT_DIR/10-natpmp-qbit.sh" << 'EOF'
 #!/bin/sh
 if ! command -v natpmpc >/dev/null 2>&1; then
-    dpkg -i /data/debs/libnatpmp1_*.deb /data/debs/natpmpc_*.deb /data/debs/natpmp-utils_*.deb 2>/dev/null \
+    dpkg -i /data/debs/*natpmp*.deb 2>/dev/null \
+      || apt-get install -y natpmpc \
       || apt-get install -y natpmp-utils \
       || true
 fi
