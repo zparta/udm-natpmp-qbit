@@ -247,6 +247,13 @@ while true; do
         done
         if qbit_login; then
             ACTUAL=$(get_qbit_port)
+            if [ -z "$ACTUAL" ]; then
+                # A qBit restart can drop our session: log in again right away
+                LOGIN_TIME=0
+                if qbit_login; then
+                    ACTUAL=$(get_qbit_port)
+                fi
+            fi
             if [ -n "$ACTUAL" ] && [ "$ACTUAL" != "$PRIMARY_PORT" ]; then
                 log "qBit port mismatch ($ACTUAL != $PRIMARY_PORT), fixing"
                 set_qbit_port "$PRIMARY_PORT" || log "WARN: qBit port fix failed; will retry"

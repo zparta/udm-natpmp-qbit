@@ -35,7 +35,7 @@ qBittorrent (VLAN IP)
 - Unifi Dream Machine (UDM SE, UDM Pro, UDR) with SSH access
 - WireGuard VPN client configured in Unifi Network (ProtonVPN or similar with NAT-PMP support)
 - qBittorrent accessible from the gateway on a VLAN interface
-- `natpmpc` installed on the UDM (`apt install natpmp-utils` or compile from source)
+- `natpmpc` on the UDM (`install.sh` installs it with apt if missing, using the `natpmpc` package or `natpmp-utils`)
 - `curl` (pre-installed on UDM)
 
 ## Setup
@@ -44,7 +44,7 @@ qBittorrent (VLAN IP)
    ```bash
    ssh root@<udm-ip>
    cd /data/scripts
-   git clone https://github.com/nalditopr/udm-natpmp-qbit.git
+   git clone https://github.com/zparta/udm-natpmp-qbit.git
    cd udm-natpmp-qbit
    ```
 
